@@ -1,0 +1,1419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mauqa | Opportunities for Pakistan's Youth</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h2 class="logo">mauqa<span>.</span></h2>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#opportunity-listings">Opportunities</a>
+            <a href="#skills">Skills Intelligence</a>
+            <a href="#learn">Learn Skills</a>
+            <a href="#feedback">Feedback</a>
+        </nav>
+
+        <a href="#opportunity-listings" class="nav-button">
+            Explore Opportunities
+        </a>
+    </header>
+
+
+    <main id="home">
+
+        <section class="hero">
+
+            <p class="tagline">YOUR FUTURE STARTS HERE</p>
+
+            <h1>Find your next <span>opportunity.</span></h1>
+
+            <p class="description">
+                Discover internships, jobs and skills that can move
+                your career forward. Built for Pakistan's next generation.
+            </p>
+
+            <a href="#opportunity-listings" class="hero-button">
+                Explore Opportunities →
+            </a>
+
+        </section>
+
+
+        <section class="features">
+
+            <h2>Everything you need to move forward.</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>01 — Opportunity Finder</h3>
+                    <p>
+                        Discover jobs, internships and graduate opportunities.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h3>02 — Skills Intelligence</h3>
+                    <p>
+                        Understand which skills employers are looking for.
+                    </p>
+                </div>
+
+                <div class="card" id="learn-feature">
+                    <h3>03 — Learn These Skills</h3>
+                    <p>
+                        Find free learning resources to build in-demand skills.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Skills Intelligence Dashboard -->
+        <section class="skills-section" id="skills">
+
+            <h2>Skills Intelligence</h2>
+
+            <p class="skills-intro">
+                Explore the skills requested across the opportunities
+                collected by Mauqa. Discover which technical and professional
+                skills appear most frequently.
+            </p>
+
+            <div class="skills-summary">
+
+                <div class="skills-chart-card">
+
+                    <h3>Top 10 Most Requested Skills</h3>
+
+                    <p>
+                        Select a skill from the chart to explore matching opportunities.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="topSkillsChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <div class="skills-chart-card">
+
+                    <h3>Opportunities by Skill Category</h3>
+
+                    <p>
+                        Number of listings containing skills from each category.
+                    </p>
+
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Interactive Skill Categories -->
+            <div class="skill-categories-explorer">
+
+                <div class="skill-explorer-heading">
+                    <h3>Explore Skill Categories</h3>
+
+                    <p>
+                        Choose a category to discover the skills employers
+                        are requesting and the opportunities that need them.
+                    </p>
+                </div>
+
+                <div id="skillCategoryButtons" class="skill-category-buttons"></div>
+
+                <div id="categorySkillsResults" class="category-skills-results">
+
+                    <div class="skill-explorer-empty">
+                        <h4>Explore skills across different fields.</h4>
+
+                        <p>
+                            Select a category above to see its most requested skills.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Interactive Skill Explorer -->
+            <div class="skill-explorer">
+
+                <div class="skill-explorer-heading">
+                    <h3>Explore a Skill</h3>
+
+                    <p>
+                        Select a skill to discover which opportunities request it.
+                    </p>
+                </div>
+
+
+                <div class="skill-explorer-controls">
+
+                    <label for="skillSelect">Choose a skill</label>
+
+                    <select id="skillSelect">
+                        <option value="">Select a skill</option>
+                    </select>
+
+                </div>
+
+
+                <div id="skillExplorerResults" class="skill-explorer-results">
+
+                    <div class="skill-explorer-empty">
+                        <h4>Discover where your skills are needed.</h4>
+
+                        <p>
+                            Choose a skill above or select a bar in the chart
+                            to see matching opportunities.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <p class="skills-note">
+                Data is based on the opportunities currently collected by Mauqa.
+                Skill counts show how frequently each skill appears across these listings.
+                A single opportunity may contain multiple skills or belong to multiple
+                skill categories. This sample is not representative of the entire
+                Pakistani job market.
+            </p>
+
+        </section>
+
+
+        <!-- Learn These Skills -->
+        <section class="learning-section" id="learn">
+
+            <h2>Learn These Skills</h2>
+
+            <p class="learning-intro">
+                Explore carefully selected courses and learning resources for the
+                10 skills most frequently requested across Mauqa's collected opportunities.
+                Resources are ranked by the number of listings requesting each skill.
+            </p>
+
+            <div class="learning-skills-list">
+                {% for item in learning_skills %}
+                <article class="learning-skill-card" id="learning-{{ loop.index }}"
+                    data-skill="{{ item.skill|lower }}">
+
+                    <div class="learning-skill-header">
+                        <div>
+                            <p class="learning-rank">#{{ loop.index }} MOST REQUESTED</p>
+                            <h3>{{ item.skill }}</h3>
+                        </div>
+                        <span class="learning-demand-count">
+                            {{ item.count }} {{ 'listing' if item.count == 1 else 'listings' }}
+                        </span>
+                    </div>
+
+                    {% if item.resources %}
+                    <div class="learning-resources-grid">
+                        {% for resource in item.resources %}
+                        {% set provider = resource.get('Provider', 'Provider not specified') %}
+                        {% set provider_domains = {
+                            'Harvard': 'harvard.edu',
+                            'Kaggle': 'kaggle.com',
+                            'GitHub': 'github.com',
+                            'Git': 'git-scm.com',
+                            'Hugging Face': 'huggingface.co',
+                            'Andrej Karpathy': 'youtube.com',
+                            'MDN': 'developer.mozilla.org',
+                            'freeCodeCamp': 'freecodecamp.org',
+                            'Google': 'google.com',
+                            'TensorFlow': 'tensorflow.org',
+                            'DeepLearning.AI': 'deeplearning.ai',
+                            'LangChain': 'langchain.com',
+                            'Microsoft': 'microsoft.com',
+                            'SQLBolt': 'sqlbolt.com'
+                        } %}
+                        {% set provider_domain = provider_domains.get(provider, '') %}
+                        <div class="learning-resource-card">
+                            <div style="display: flex; align-items: center; gap: 9px; margin-bottom: 10px;">
+                                {% if provider_domain %}
+                                <img
+                                    src="https://www.google.com/s2/favicons?domain={{ provider_domain }}&sz=64"
+                                    alt="{{ provider }} logo"
+                                    width="28"
+                                    height="28"
+                                    style="width: 28px; height: 28px; object-fit: contain; border-radius: 6px;"
+                                    loading="lazy"
+                                >
+                                {% endif %}
+                                <p class="learning-provider" style="margin: 0;">{{ provider }}</p>
+                            </div>
+
+                            <h4>{{ resource.get('Resource Name', 'Learning resource') }}</h4>
+                            <p class="learning-description">{{ resource.get('Description', '') }}</p>
+
+                            <div class="learning-resource-meta">
+                                <span>{{ resource.get('Level', 'Level not specified') }}</span>
+                                <span>{{ resource.get('Format', 'Format not specified') }}</span>
+                                <span>{{ resource.get('Cost', 'Cost not specified') }}</span>
+                            </div>
+
+                            <p class="learning-certificate">
+                                <strong>Certificate:</strong>
+                                {{ resource.get('Certificate', 'Not specified') }}
+                            </p>
+
+                            {% set resource_link = resource.get('Resource Link', '') %}
+                            {% if resource_link.startswith('http') %}
+                            <a class="learning-resource-link" href="{{ resource_link }}"
+                                target="_blank" rel="noopener noreferrer">
+                                Explore resource →
+                            </a>
+                            {% else %}
+                            <span>Resource link unavailable.</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="learning-empty-message">
+                        Learning resources for this skill are being added.
+                    </p>
+                    {% endif %}
+
+                </article>
+                {% endfor %}
+            </div>
+
+            <p class="learning-note">
+                Skill demand reflects the opportunities currently collected by Mauqa,
+                not the entire Pakistani job market. Course access, pricing and
+                certificate conditions may change; check each provider's website.
+            </p>
+
+        </section>
+
+
+        <!-- Opportunities Section -->
+        <section class="opportunity-section" id="opportunity-listings">
+
+            <h2>Explore Opportunities</h2>
+
+            <p>
+                Discover opportunities collected for Pakistan's emerging talent.
+            </p>
+
+
+            <!-- Filters -->
+            <div class="opportunity-filters">
+
+                <div class="filter-heading">
+
+                    <div>
+                        <h3>Find your next opportunity</h3>
+
+                        <p>
+                            Search internships, jobs and programmes across Pakistan.
+                        </p>
+                    </div>
+
+                    <button type="button" id="clearFilters">
+                        Clear filters
+                    </button>
+
+                </div>
+
+
+                <div class="filter-search">
+
+                    <span>⌕</span>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search by role, organisation or keyword..."
+                    >
+
+                </div>
+
+
+                <div class="filter-options">
+
+                    <select id="cityFilter">
+                        <option value="">All Cities</option>
+                        <option value="Islamabad">Islamabad</option>
+                        <option value="Rawalpindi">Rawalpindi</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+
+                    <select id="industryFilter">
+                        <option value="">All Industries</option>
+                        <option value="IT">IT / Technology</option>
+                        <option value="Artificial Intelligence">Artificial Intelligence</option>
+                        <option value="Software Development">Software Development</option>
+                        <option value="Data">Data / Analytics</option>
+                        <option value="Sales">Sales / Business Development</option>
+                        <option value="Digital Marketing">Digital Marketing</option>
+                        <option value="Education">Education</option>
+                    </select>
+
+                    <select id="paymentFilter">
+                        <option value="">All Compensation Types</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Commission">Commission-based</option>
+                    </select>
+
+                </div>
+
+
+                <p id="resultsCount" class="results-count"></p>
+
+            </div>
+
+
+            <!-- Opportunity Cards -->
+            <div class="opportunity-list">
+
+                {% for job in opportunities %}
+
+                {% set is_expired = job.get('Expired', false) %}
+
+                <div
+                    class="opportunity-card"
+                    data-title="{{ job.get('Opportunity', '')|lower }}"
+                    data-organisation="{{ job.get('Organisation', '')|lower }}"
+                    data-city="{{ job.get('City', '')|lower }}"
+                    data-industry="{{ job.get('Industry', '')|lower }}"
+                    data-payment="{{ job.get('Paid/Unpaid', '')|lower }}"
+                >
+
+                    <div class="opportunity-card-top">
+
+                        <div class="opportunity-organisation">
+                            {{ job.get('Organisation', 'Organisation not specified') }}
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
+
+                            <span class="opportunity-type">
+                                {{ job.get('Paid/Unpaid', 'Not specified') }}
+                            </span>
+
+                            {% if is_expired %}
+
+                            <span style="
+                                display: inline-block;
+                                background: #FCE8E8;
+                                color: #B42318;
+                                padding: 6px 10px;
+                                border-radius: 20px;
+                                font-size: 11px;
+                                font-weight: 700;
+                                white-space: nowrap;
+                            ">
+                                EXPIRED
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <h3>
+                        {{ job.get('Opportunity', 'Untitled Opportunity') }}
+                    </h3>
+
+
+                    <div class="opportunity-details">
+
+                        <span>
+                            📍 {{ job.get('City', 'Location not specified') }}
+                        </span>
+
+                        <span>
+                            🏢 {{ job.get('Industry', 'Industry not specified') }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="opportunity-description">
+
+                        <p>
+                            <strong>Education:</strong>
+                            {{ job.get('Education Required', 'Not specified') }}
+                        </p>
+
+                        <p class="skills-text">
+                            <strong>Skills:</strong>
+                            {{ job.get('Skills Required', 'Not specified') }}
+                        </p>
+
+                        <p>
+                            <strong>Deadline:</strong>
+                            {{ job.get('Deadline', 'Not specified') }}
+                        </p>
+
+                    </div>
+
+
+                    {% set link = job.get('Application Link', '') %}
+
+                    {% if is_expired %}
+
+                        <p style="
+                            display: inline-block;
+                            align-self: flex-start;
+                            margin-top: 15px;
+                            padding: 11px 16px;
+                            background: #FCE8E8;
+                            color: #B42318;
+                            border-radius: 7px;
+                            font-size: 13px;
+                            font-weight: 700;
+                        ">
+                            Application Closed
+                        </p>
+
+                    {% elif link.startswith('http') %}
+
+                        <a
+                            class="apply-button"
+                            href="{{ link }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Apply Now →
+                        </a>
+
+                    {% elif link %}
+
+                        <p>{{ link }}</p>
+
+                    {% else %}
+
+                        <p>Application link unavailable.</p>
+
+                    {% endif %}
+
+                </div>
+
+                {% else %}
+
+                <p>No opportunities available right now.</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- External Opportunity Discovery -->
+            <section class="external-opportunities">
+
+                <h2>Didn't find what you're looking for?</h2>
+
+                <p>
+                    Your search doesn't have to end here. Explore more jobs,
+                    internships and career opportunities on other platforms.
+                </p>
+
+                <div class="cards">
+
+                    <div class="card">
+
+                        <div class="external-platform-heading">
+
+                            <img
+                                src="https://www.google.com/s2/favicons?domain=indeed.com&sz=64"
+                                alt="Indeed logo"
+                            >
+
+                            <h3>Indeed</h3>
+
+                        </div>
+
+                        <p>
+                            Search thousands of job and internship listings.
+                        </p>
+
+                        <a
+                            class="apply-button external-search-link"
+                            data-platform="indeed"
+                            href="https://pk.indeed.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Search Indeed →
+                        </a>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="external-platform-heading">
+
+                            <img
+                                src="https://www.google.com/s2/favicons?domain=mustakbil.com&sz=64"
+                                alt="Mustakbil logo"
+                            >
+
+                            <h3>Mustakbil</h3>
+
+                        </div>
+
+                        <p>
+                            Explore additional employment opportunities across Pakistan.
+                        </p>
+
+                        <a
+                            class="apply-button external-search-link"
+                            data-platform="mustakbil"
+                            href="https://www.mustakbil.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Search Mustakbil →
+                        </a>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="external-platform-heading">
+
+                            <img
+                                src="https://www.google.com/s2/favicons?domain=linkedin.com&sz=64"
+                                alt="LinkedIn logo"
+                            >
+
+                            <h3>LinkedIn</h3>
+
+                        </div>
+
+                        <p>
+                            Discover jobs, internships and professional opportunities.
+                        </p>
+
+                        <a
+                            class="apply-button external-search-link"
+                            data-platform="linkedin"
+                            href="https://www.linkedin.com/jobs/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Search LinkedIn →
+                        </a>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="external-platform-heading">
+
+                            <img
+                                src="https://www.google.com/s2/favicons?domain=rozee.pk&sz=64"
+                                alt="Rozee.pk logo"
+                            >
+
+                            <h3>Rozee.pk</h3>
+
+                        </div>
+
+                        <p>
+                            Find more job opportunities from employers in Pakistan.
+                        </p>
+
+                        <a
+                            class="apply-button external-search-link"
+                            data-platform="rozee"
+                            href="https://www.google.com/search?q=site%3Arozee.pk"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Search Rozee →
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <p>
+                    External platforms are independently operated. Their listings
+                    are not curated or verified by Mauqa.
+                </p>
+
+            </section>
+
+        </section>
+
+
+        <!-- User Feedback Section -->
+        <section id="feedback" class="feedback-section">
+
+            <div class="feedback-container">
+
+                <div class="feedback-heading">
+                    <p class="tagline">YOUR VOICE MATTERS</p>
+
+                    <h2>Help us make Mauqa better.</h2>
+
+                    <p>
+                        Your feedback helps us improve the experience
+                        for students and fresh graduates across Pakistan.
+                    </p>
+
+                    <p class="feedback-time">
+                        Takes less than a minute. No name or email required.
+                    </p>
+                </div>
+
+
+                <form
+                    id="feedbackForm"
+                    class="feedback-form"
+                    action="/feedback"
+                    method="POST"
+                >
+
+                    <!-- Question 1 -->
+                    <div class="feedback-question">
+
+                        <h3>1. Did you find something useful on Mauqa?</h3>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful"
+                                value="Yes"
+                                required
+                            >
+                            <span>Yes</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful"
+                                value="Something useful, but not exactly what I needed"
+                            >
+                            <span>Something useful, but not exactly what I needed</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful"
+                                value="No"
+                            >
+                            <span>No</span>
+                        </label>
+
+                    </div>
+
+
+                    <div class="feedback-divider"></div>
+
+
+                    <!-- Question 2 -->
+                    <div class="feedback-question">
+
+                        <h3>2. Which section did you find most useful?</h3>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful_section"
+                                value="Finding opportunities"
+                                required
+                            >
+                            <span>Finding opportunities</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful_section"
+                                value="Exploring in-demand skills"
+                            >
+                            <span>Exploring in-demand skills</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful_section"
+                                value="Learning resources"
+                            >
+                            <span>Learning resources</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="useful_section"
+                                value="All of them"
+                            >
+                            <span>All of them</span>
+                        </label>
+
+                    </div>
+
+
+                    <div class="feedback-divider"></div>
+
+
+                    <!-- Question 3 -->
+                    <div class="feedback-question">
+
+                        <h3>3. Would you use Mauqa again?</h3>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="use_again"
+                                value="Yes"
+                                required
+                            >
+                            <span>Yes</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="use_again"
+                                value="Maybe"
+                            >
+                            <span>Maybe</span>
+                        </label>
+
+                        <label class="feedback-option">
+                            <input
+                                type="radio"
+                                name="use_again"
+                                value="No"
+                            >
+                            <span>No</span>
+                        </label>
+
+                    </div>
+
+
+                    <div class="feedback-divider"></div>
+
+
+                    <!-- Optional comment -->
+                    <div class="feedback-question feedback-comment">
+
+                        <h3>Anything you'd like us to improve?</h3>
+
+                        <p>
+                            Have a suggestion or something you'd like us to know?
+                            We'd love to hear it.
+                        </p>
+
+                        <textarea
+                            name="comment"
+                            id="feedbackComment"
+                            maxlength="500"
+                            rows="3"
+                            placeholder="Share your thoughts (optional)..."
+                        ></textarea>
+
+                        <div class="feedback-comment-footer">
+                            <span>Optional — you can skip this.</span>
+                            <span id="commentCounter">0/500</span>
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit" class="feedback-submit">
+                        Submit feedback →
+                    </button>
+
+                    <p class="feedback-privacy">
+                        Your feedback is anonymous. Please don't include
+                        personal or sensitive information.
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 Mauqa. Built for opportunity.</p>
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <!-- Python-generated Skills Intelligence Data -->
+    <script id="skills-data" type="application/json">
+        {{ {
+            "top_skills": top_skills,
+            "categories": category_data,
+            "category_details": category_details,
+            "skill_opportunities": skill_opportunities_data,
+            "learning_skills": learning_skills
+        }|tojson }}
+    </script>
+
+
+    <!-- Skills Intelligence and Interactive Explorer -->
+    <script>
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const skillsData = JSON.parse(
+                document.getElementById('skills-data').textContent
+            );
+
+            const topSkills = skillsData.top_skills;
+            const categoryData = skillsData.categories;
+            const categoryDetails = skillsData.category_details;
+            const skillOpportunities = skillsData.skill_opportunities;
+
+            const skillSelect = document.getElementById('skillSelect');
+            const explorerResults = document.getElementById('skillExplorerResults');
+
+            const categoryButtons = document.getElementById('skillCategoryButtons');
+            const categoryResults = document.getElementById('categorySkillsResults');
+
+
+            // Populate the skill selector with all available skills.
+            const allSkills = Object.keys(skillOpportunities);
+
+            allSkills.forEach(skill => {
+
+                const option = document.createElement('option');
+
+                option.value = skill;
+                option.textContent = skill;
+
+                skillSelect.appendChild(option);
+
+            });
+
+
+            // Show matching opportunities using Python-generated data.
+            function exploreSkill(selectedSkill) {
+
+                if (!selectedSkill) {
+                    return;
+                }
+
+                const matchingOpportunities =
+                    skillOpportunities[selectedSkill] || [];
+
+                explorerResults.replaceChildren();
+
+
+                // Summary
+                const summary = document.createElement('div');
+                summary.className = 'skill-explorer-summary';
+
+                const summaryHeading = document.createElement('h4');
+                summaryHeading.textContent = selectedSkill;
+
+                const summaryCount = document.createElement('p');
+                summaryCount.className = 'skill-match-count';
+                summaryCount.textContent =
+                    `${matchingOpportunities.length} ${matchingOpportunities.length === 1 ? 'opportunity' : 'opportunities'} found`;
+
+                summary.appendChild(summaryHeading);
+                summary.appendChild(summaryCount);
+
+                const learnButton = document.createElement('button');
+                learnButton.type = 'button';
+                learnButton.className = 'learn-skill-button';
+                learnButton.textContent = 'Learn this skill →';
+                learnButton.addEventListener('click', () => {
+                    showLearningResources(selectedSkill);
+                });
+                summary.appendChild(learnButton);
+
+                explorerResults.appendChild(summary);
+
+
+                // Empty state
+                if (matchingOpportunities.length === 0) {
+
+                    const emptyMessage = document.createElement('p');
+                    emptyMessage.className = 'skill-explorer-empty';
+                    emptyMessage.textContent =
+                        'No matching opportunities were found for this skill.';
+
+                    explorerResults.appendChild(emptyMessage);
+
+                    return;
+
+                }
+
+
+                // Matching opportunity cards
+                const list = document.createElement('div');
+                list.className = 'skill-matching-list';
+
+                matchingOpportunities.forEach(job => {
+
+                    const resultCard = document.createElement('div');
+                    resultCard.className = 'skill-matching-card';
+
+                    const title = document.createElement('h4');
+                    title.textContent =
+                        job.opportunity || 'Untitled opportunity';
+
+                    const organisation = document.createElement('p');
+                    organisation.className = 'skill-matching-organisation';
+                    organisation.textContent =
+                        job.organisation || 'Organisation not specified';
+
+                    const city = document.createElement('p');
+                    city.className = 'skill-matching-city';
+                    city.textContent =
+                        `📍 ${job.city || 'Location not specified'}`;
+
+                    const details = document.createElement('p');
+                    details.textContent =
+                        job.industry || 'Industry not specified';
+
+                    const payment = document.createElement('p');
+                    payment.textContent =
+                        job.paid || 'Compensation not specified';
+
+                    resultCard.appendChild(title);
+                    resultCard.appendChild(organisation);
+                    resultCard.appendChild(city);
+                    resultCard.appendChild(details);
+                    resultCard.appendChild(payment);
+
+
+                    // Expired status
+                    if (job.expired) {
+
+                        const expiredBadge = document.createElement('span');
+                        expiredBadge.textContent = 'EXPIRED';
+
+                        expiredBadge.style.cssText = `
+                            display: inline-block;
+                            margin-top: 10px;
+                            padding: 6px 10px;
+                            background: #FCE8E8;
+                            color: #B42318;
+                            border-radius: 20px;
+                            font-size: 11px;
+                            font-weight: 700;
+                            width: fit-content;
+                        `;
+
+                        resultCard.appendChild(expiredBadge);
+
+                        const closedMessage = document.createElement('p');
+                        closedMessage.textContent = 'Application Closed';
+
+                        closedMessage.style.cssText = `
+                            margin-top: 12px;
+                            color: #B42318;
+                            font-size: 13px;
+                            font-weight: 700;
+                        `;
+
+                        resultCard.appendChild(closedMessage);
+
+                    } else if (job.application_link &&
+                        job.application_link.startsWith('http')) {
+
+                        const applyLink = document.createElement('a');
+                        applyLink.className = 'skill-view-button';
+                        applyLink.textContent = 'View opportunity →';
+                        applyLink.href = job.application_link;
+                        applyLink.target = '_blank';
+                        applyLink.rel = 'noopener noreferrer';
+
+                        resultCard.appendChild(applyLink);
+
+                    }
+
+                    list.appendChild(resultCard);
+
+                });
+
+                explorerResults.appendChild(list);
+
+            }
+
+
+            // Navigate from a selected skill to its learning resources.
+            function showLearningResources(selectedSkill) {
+                const learningCards = document.querySelectorAll('.learning-skill-card');
+                let targetCard = null;
+
+                learningCards.forEach(card => {
+                    const matches = card.dataset.skill === selectedSkill.toLowerCase();
+                    card.classList.toggle('learning-skill-highlight', matches);
+                    if (matches) {
+                        targetCard = card;
+                    }
+                });
+
+                if (targetCard) {
+                    document.getElementById('learn').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    targetCard.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                } else {
+                    document.getElementById('learn').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+
+
+            // Build clickable category buttons.
+            categoryDetails.forEach(category => {
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'skill-category-button';
+
+                const name = document.createElement('span');
+                name.className = 'skill-category-name';
+                name.textContent = category.category;
+
+                const count = document.createElement('span');
+                count.className = 'skill-category-count';
+                count.textContent =
+                    `${category.count} ${category.count === 1 ? 'opportunity' : 'opportunities'}`;
+
+                button.appendChild(name);
+                button.appendChild(count);
+
+                button.addEventListener('click', () => {
+
+                    document.querySelectorAll('.skill-category-button').forEach(item => {
+                        item.classList.remove('active');
+                    });
+
+                    button.classList.add('active');
+
+                    showCategorySkills(category);
+
+                });
+
+                categoryButtons.appendChild(button);
+
+            });
+
+
+            // Display skills belonging to the selected category.
+            function showCategorySkills(category) {
+
+                categoryResults.replaceChildren();
+
+                const heading = document.createElement('h4');
+                heading.className = 'category-skills-heading';
+                heading.textContent = category.category;
+
+                const description = document.createElement('p');
+                description.className = 'category-skills-description';
+                description.textContent =
+                    'Select a skill to explore the opportunities requesting it.';
+
+                categoryResults.appendChild(heading);
+                categoryResults.appendChild(description);
+
+
+                const skillsList = document.createElement('div');
+                skillsList.className = 'category-skill-list';
+
+                category.skills.forEach(item => {
+
+                    const skillButton = document.createElement('button');
+                    skillButton.type = 'button';
+                    skillButton.className = 'category-skill-button';
+
+                    const skillName = document.createElement('span');
+                    skillName.textContent = item.skill;
+
+                    const skillCount = document.createElement('span');
+                    skillCount.className = 'category-skill-count';
+                    skillCount.textContent =
+                        `${item.count} ${item.count === 1 ? 'listing' : 'listings'}`;
+
+                    skillButton.appendChild(skillName);
+                    skillButton.appendChild(skillCount);
+
+                    skillButton.addEventListener('click', () => {
+
+                        skillSelect.value = item.skill;
+                        exploreSkill(item.skill);
+
+                        explorerResults.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+
+                    });
+
+                    skillsList.appendChild(skillButton);
+
+                });
+
+                categoryResults.appendChild(skillsList);
+
+            }
+
+
+            // Update explorer when a skill is selected.
+            skillSelect.addEventListener('change', () => {
+                exploreSkill(skillSelect.value);
+            });
+
+
+            // Create the charts.
+            if (typeof Chart !== 'undefined') {
+
+                new Chart(
+                    document.getElementById('topSkillsChart'),
+                    {
+
+                        type: 'bar',
+
+                        data: {
+                            labels: topSkills.map(item => item.skill),
+
+                            datasets: [{
+                                label: 'Opportunities',
+                                data: topSkills.map(item => item.count),
+                                backgroundColor: '#155EEF',
+                                hoverBackgroundColor: '#3478FF',
+                                borderRadius: 6,
+                                barThickness: 17
+                            }]
+                        },
+
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            indexAxis: 'y',
+
+                            onClick: (event, elements) => {
+
+                                if (elements.length > 0) {
+
+                                    const index = elements[0].index;
+                                    const selectedSkill = topSkills[index].skill;
+
+                                    skillSelect.value = selectedSkill;
+                                    exploreSkill(selectedSkill);
+
+                                }
+
+                            },
+
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+
+                                tooltip: {
+                                    callbacks: {
+                                        label: context =>
+                                            `${context.parsed.x} opportunities`
+                                    }
+                                }
+                            },
+
+                            scales: {
+                                x: {
+                                    beginAtZero: true,
+
+                                    ticks: {
+                                        precision: 0,
+                                        color: '#58677D'
+                                    },
+
+                                    grid: {
+                                        color: '#E5EAF2'
+                                    }
+                                },
+
+                                y: {
+                                    ticks: {
+                                        color: '#142B4A'
+                                    },
+
+                                    grid: {
+                                        display: false
+                                    }
+                                }
+                            }
+
+                        }
+
+                    }
+                );
+
+
+                new Chart(document.getElementById('categoryChart'), {
+
+                    type: 'doughnut',
+
+                    data: {
+                        labels: categoryData.map(item => item.category),
+
+                        datasets: [{
+                            data: categoryData.map(item => item.count),
+
+                            backgroundColor: [
+                                '#155EEF',
+                                '#0B1F3A',
+                                '#3478FF',
+                                '#54769F',
+                                '#8299BA',
+                                '#B4C4D9'
+                            ],
+
+                            borderWidth: 3,
+                            borderColor: '#FFFFFF',
+                            hoverOffset: 8
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+
+                                labels: {
+                                    color: '#40516A',
+                                    padding: 16
+                                }
+                            }
+                        }
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    </script>
+
+
+    <!-- External Platform Searches -->
+    <script>
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const searchInput = document.getElementById('searchInput');
+            const externalLinks = document.querySelectorAll('.external-search-link');
+
+            function updateExternalLinks() {
+
+                const searchTerm =
+                    searchInput.value.trim() || 'jobs and internships Pakistan';
+
+                const encodedTerm = encodeURIComponent(searchTerm);
+
+                externalLinks.forEach(link => {
+
+                    const platform = link.dataset.platform;
+
+                    if (platform === 'indeed') {
+                        link.href = `https://pk.indeed.com/jobs?q=${encodedTerm}`;
+                    }
+
+                    else if (platform === 'linkedin') {
+                        link.href = `https://www.linkedin.com/jobs/search/?keywords=${encodedTerm}`;
+                    }
+
+                    else if (platform === 'mustakbil') {
+                        link.href = `https://www.google.com/search?q=site%3Amustakbil.com+${encodedTerm}`;
+                    }
+
+                    else if (platform === 'rozee') {
+                        link.href = `https://www.google.com/search?q=site%3Arozee.pk+${encodedTerm}`;
+                    }
+
+                });
+
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', updateExternalLinks);
+                updateExternalLinks();
+            }
+
+        });
+
+    </script>
+
+
+    <!-- Optional Feedback Comment Character Counter -->
+    <script>
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const commentBox = document.getElementById('feedbackComment');
+            const commentCounter = document.getElementById('commentCounter');
+
+            if (commentBox && commentCounter) {
+
+                commentBox.addEventListener('input', () => {
+                    commentCounter.textContent =
+                        `${commentBox.value.length}/500`;
+                });
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
