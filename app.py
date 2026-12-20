@@ -1,5 +1,6 @@
 
 import csv
+import os
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -7,9 +8,7 @@ from flask import (
     Flask,
     render_template,
     render_template_string,
-    request,
-    redirect,
-    url_for
+    request
 )
 
 from skills_extractor import (
@@ -163,7 +162,6 @@ def home():
 
     all_learning_resources = get_learning_resources()
 
-    # Match singular and plural skill names.
     skill_aliases = {
         "apis": ["api", "apis"],
         "rest apis": ["rest api", "rest apis"],
@@ -254,7 +252,6 @@ def submit_feedback():
     use_again = request.form.get("use_again", "").strip()
     comment = request.form.get("comment", "").strip()
 
-    # Validate the submitted answers.
     if (
         useful not in useful_options
         or useful_section not in section_options
@@ -263,7 +260,6 @@ def submit_feedback():
     ):
         return "Invalid feedback submission. Please check your answers.", 400
 
-    # Store feedback separately from other project data.
     data_directory = Path(__file__).parent / "data"
     data_directory.mkdir(exist_ok=True)
 
@@ -385,4 +381,5 @@ def submit_feedback():
 # =================================
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
