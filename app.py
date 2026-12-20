@@ -2,7 +2,8 @@
 import csv
 import os
 from pathlib import Path
-from datetime import datetime, timezone
+
+import psycopg
 
 from flask import (
     Flask,
@@ -260,45 +261,41 @@ def submit_feedback():
     ):
         return "Invalid feedback submission. Please check your answers.", 400
 
-    data_directory = Path(__file__).parent / "data"
-    data_directory.mkdir(exist_ok=True)
+    database_url = os.environ.get("DATABASE_URL")
 
-    feedback_path = data_directory / "feedback.csv"
+    if not database_url:
+        print("DATABASE_URL environment variable is missing.")
+        return "Feedback could not be saved. Please try again later.", 503
 
-    feedback_headers = [
-        "Timestamp",
-        "Useful",
-        "Useful Section",
-        "Use Again",
-        "Comment"
-    ]
+    try:
+        with psycopg.connect(
+            database_url,
+            connect_timeout=10
+        ) as connection:
 
-    file_exists = feedback_path.exists() and feedback_path.stat().st_size > 0
+            connection.execute(
+                """
+                INSERT INTO public.feedback (
+                    useful,
+                    useful_section,
+                    use_again,
+                    comment
+                )
+                VALUES (%s, %s, %s, %s)
+                """,
+                (
+                    useful,
+                    useful_section,
+                    use_again,
+                    comment
+                )
+            )
 
-    with open(
-        feedback_path,
-        "a",
-        encoding="utf-8-sig",
-        newline=""
-    ) as file:
+        print("NEW FEEDBACK SUBMISSION SAVED TO NEON.")
 
-        writer = csv.DictWriter(
-            file,
-            fieldnames=feedback_headers
-        )
-
-        if not file_exists:
-            writer.writeheader()
-
-        writer.writerow({
-            "Timestamp": datetime.now(timezone.utc).isoformat(),
-            "Useful": useful,
-            "Useful Section": useful_section,
-            "Use Again": use_again,
-            "Comment": comment
-        })
-
-    print("NEW FEEDBACK SUBMISSION SAVED.")
+    except Exception:
+        app.logger.exception("Could not save feedback to Neon.")
+        return "Feedback could not be saved. Please try again later.", 503
 
     return render_template_string("""
         <!DOCTYPE html>
